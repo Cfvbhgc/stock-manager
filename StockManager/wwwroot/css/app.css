@@ -1,0 +1,172 @@
+/* ==========================================================================
+   StockManager — Application Stylesheet
+   Provides custom styles for the warehouse inventory management application,
+   including sidebar navigation, dashboard cards, and table formatting.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Sidebar Navigation
+   -------------------------------------------------------------------------- */
+
+.sidebar {
+    min-width: 260px;
+    max-width: 260px;
+    min-height: 100vh;
+    transition: all 0.3s ease;
+}
+
+.sidebar .nav-link {
+    padding: 0.65rem 1rem;
+    border-radius: 0.375rem;
+    margin-bottom: 0.25rem;
+    font-size: 0.95rem;
+    transition: background-color 0.2s ease;
+}
+
+.sidebar .nav-link:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.sidebar .nav-link.active {
+    background-color: rgba(255, 255, 255, 0.15);
+    font-weight: 600;
+}
+
+/* --------------------------------------------------------------------------
+   Dashboard Summary Cards
+   -------------------------------------------------------------------------- */
+
+.dashboard-card {
+    border: none;
+    border-radius: 0.75rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.dashboard-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+}
+
+.dashboard-card .card-body {
+    padding: 1.5rem;
+}
+
+.dashboard-card .card-icon {
+    font-size: 2.5rem;
+    opacity: 0.8;
+}
+
+.dashboard-card .card-value {
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.dashboard-card .card-label {
+    font-size: 0.875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    opacity: 0.85;
+}
+
+/* --------------------------------------------------------------------------
+   Tables
+   -------------------------------------------------------------------------- */
+
+.table-container {
+    border-radius: 0.5rem;
+    overflow: hidden;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+}
+
+.table thead th {
+    font-weight: 600;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    border-bottom-width: 2px;
+}
+
+/* --------------------------------------------------------------------------
+   Status Badges
+   -------------------------------------------------------------------------- */
+
+.badge-low-stock {
+    background-color: #dc3545;
+    color: white;
+    font-weight: 600;
+}
+
+.badge-in-stock {
+    background-color: #198754;
+    color: white;
+    font-weight: 600;
+}
+
+.badge-intake {
+    background-color: #198754;
+    color: white;
+}
+
+.badge-dispatch {
+    background-color: #dc3545;
+    color: white;
+}
+
+.badge-adjustment {
+    background-color: #ffc107;
+    color: #000;
+}
+
+/* --------------------------------------------------------------------------
+   Modal and Form Styles
+   -------------------------------------------------------------------------- */
+
+.form-section-title {
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #6c757d;
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid #dee2e6;
+}
+
+/* --------------------------------------------------------------------------
+   Report Tabs
+   -------------------------------------------------------------------------- */
+
+.report-tab-content {
+    padding: 1.5rem 0;
+}
+
+/* --------------------------------------------------------------------------
+   Discrepancy Indicators
+   -------------------------------------------------------------------------- */
+
+.discrepancy-positive {
+    color: #198754;
+    font-weight: 600;
+}
+
+.discrepancy-negative {
+    color: #dc3545;
+    font-weight: 600;
+}
+
+.discrepancy-zero {
+    color: #6c757d;
+}
+
+/* --------------------------------------------------------------------------
+   Utility
+   -------------------------------------------------------------------------- */
+
+.cursor-pointer {
+    cursor: pointer;
+}
+
+.min-vh-50 {
+    min-height: 50vh;
+}

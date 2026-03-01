@@ -1,0 +1,30 @@
+@*
+    MainLayout.razor — The primary layout component for the StockManager application.
+    Provides a sidebar navigation panel and a main content area. The sidebar
+    contains the application branding and navigation links to all major pages.
+*@
+
+@inherits LayoutComponentBase
+
+<div class="d-flex" id="stockManagerWrapper">
+    @* Sidebar Navigation Panel *@
+    <div class="sidebar bg-dark text-white" id="sidebarNavigation">
+        <div class="sidebar-header p-3 border-bottom border-secondary">
+            <h4 class="mb-0">
+                <i class="bi bi-box-seam me-2"></i>StockManager
+            </h4>
+            <small class="text-muted">Warehouse Inventory</small>
+        </div>
+        <NavMenu />
+    </div>
+
+    @* Main Content Area *@
+    <div class="flex-grow-1" id="mainContentArea">
+        <nav class="navbar navbar-light bg-light border-bottom px-4">
+            <span class="navbar-brand mb-0 h6 text-muted">Warehouse Inventory Management System</span>
+        </nav>
+        <main class="p-4">
+            @Body
+        </main>
+    </div>
+</div>
