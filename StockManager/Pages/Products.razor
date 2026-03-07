@@ -1,0 +1,185 @@
+@*
+    Products.razor — Product catalog management page for the StockManager
+    application. Displays a searchable table of all products with the ability
+    to add new products and edit existing ones through a modal form dialog.
+*@
+
+@page "/products"
+
+<PageTitle>Products — StockManager</PageTitle>
+
+<h2 class="mb-4">
+    <i class="bi bi-box me-2"></i>Products
+</h2>
+
+@* Search Bar and Add Button *@
+<div class="row mb-3">
+    <div class="col-md-6">
+        <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-search"></i></span>
+            <input type="text"
+                   class="form-control"
+                   placeholder="Search by name or SKU..."
+                   @bind="SearchTerm"
+                   @bind:event="oninput"
+                   @onkeyup="HandleSearchInputAsync" />
+            @if (!string.IsNullOrWhiteSpace(SearchTerm))
+            {
+                <button class="btn btn-outline-secondary" @onclick="ClearSearchAsync">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            }
+        </div>
+    </div>
+    <div class="col-md-6 text-end">
+        <button class="btn btn-primary" @onclick="OpenAddProductModal">
+            <i class="bi bi-plus-lg me-1"></i> Add Product
+        </button>
+    </div>
+</div>
+
+@* Products Table *@
+<div class="card table-container">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>SKU</th>
+                    <th>Name</th>
+                    <th>Category</th>
+                    <th class="text-end">Unit Price</th>
+                    <th class="text-end">Current Stock</th>
+                    <th class="text-end">Min. Stock</th>
+                    <th>Status</th>
+                    <th class="text-center">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (FilteredProducts.Any())
+                {
+                    @foreach (var product in FilteredProducts)
+                    {
+                        <tr>
+                            <td><code>@product.SKU</code></td>
+                            <td>@product.Name</td>
+                            <td>@(product.Category?.Name ?? "—")</td>
+                            <td class="text-end">@product.UnitPrice.ToString("C2")</td>
+                            <td class="text-end fw-bold">@product.CurrentStock</td>
+                            <td class="text-end">@product.MinimumStock</td>
+                            <td>
+                                @if (product.CurrentStock <= product.MinimumStock)
+                                {
+                                    <span class="badge badge-low-stock">Low Stock</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-in-stock">In Stock</span>
+                                }
+                            </td>
+                            <td class="text-center">
+                                <button class="btn btn-sm btn-outline-primary me-1"
+                                        @onclick="() => OpenEditProductModal(product)">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline-danger"
+                                        @onclick="() => DeleteProductAsync(product.Id)">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="8" class="text-center text-muted py-4">
+                            @if (!string.IsNullOrWhiteSpace(SearchTerm))
+                            {
+                                <span>No products match your search.</span>
+                            }
+                            else
+                            {
+                                <span>No products found. Add your first product to get started.</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@* Add / Edit Product Modal *@
+@if (IsModalVisible)
+{
+    <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        @(IsEditMode ? "Edit Product" : "Add New Product")
+                    </h5>
+                    <button type="button" class="btn-close" @onclick="CloseModal"></button>
+                </div>
+                <EditForm Model="@EditingProduct" OnValidSubmit="SaveProductAsync">
+                    <DataAnnotationsValidator />
+                    <div class="modal-body">
+                        @if (!string.IsNullOrWhiteSpace(ErrorMessage))
+                        {
+                            <div class="alert alert-danger">@ErrorMessage</div>
+                        }
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">SKU</label>
+                                <InputText class="form-control" @bind-Value="EditingProduct.SKU" />
+                                <ValidationMessage For="@(() => EditingProduct.SKU)" />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Name</label>
+                                <InputText class="form-control" @bind-Value="EditingProduct.Name" />
+                                <ValidationMessage For="@(() => EditingProduct.Name)" />
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Description</label>
+                                <InputTextArea class="form-control" rows="2" @bind-Value="EditingProduct.Description" />
+                                <ValidationMessage For="@(() => EditingProduct.Description)" />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Category</label>
+                                <InputSelect class="form-select" @bind-Value="EditingProduct.CategoryId">
+                                    <option value="0">— Select Category —</option>
+                                    @foreach (var category in Categories)
+                                    {
+                                        <option value="@category.Id">@category.Name</option>
+                                    }
+                                </InputSelect>
+                                <ValidationMessage For="@(() => EditingProduct.CategoryId)" />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Unit Price</label>
+                                <InputNumber class="form-control" @bind-Value="EditingProduct.UnitPrice" />
+                                <ValidationMessage For="@(() => EditingProduct.UnitPrice)" />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Minimum Stock</label>
+                                <InputNumber class="form-control" @bind-Value="EditingProduct.MinimumStock" />
+                                <ValidationMessage For="@(() => EditingProduct.MinimumStock)" />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Current Stock</label>
+                                <InputNumber class="form-control" @bind-Value="EditingProduct.CurrentStock" />
+                                <ValidationMessage For="@(() => EditingProduct.CurrentStock)" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" @onclick="CloseModal">Cancel</button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-lg me-1"></i> @(IsEditMode ? "Update" : "Create")
+                        </button>
+                    </div>
+                </EditForm>
+            </div>
+        </div>
+    </div>
+}
