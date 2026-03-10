@@ -1,0 +1,175 @@
+@*
+    InventoryCheck.razor — Inventory reconciliation page for the StockManager
+    application. Provides a form to record physical inventory counts per product,
+    displays discrepancies between expected and actual quantities, and shows
+    a history of all past inventory checks.
+*@
+
+@page "/inventory-check"
+
+<PageTitle>Inventory Check — StockManager</PageTitle>
+
+<h2 class="mb-4">
+    <i class="bi bi-clipboard-check me-2"></i>Inventory Check
+</h2>
+
+@* Record Inventory Count Form *@
+<div class="card mb-4">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="bi bi-pencil-square me-2"></i>Record Inventory Count</h5>
+    </div>
+    <div class="card-body">
+        @if (!string.IsNullOrWhiteSpace(SuccessMessage))
+        {
+            <div class="alert alert-success alert-dismissible fade show">
+                @SuccessMessage
+                <button type="button" class="btn-close" @onclick="() => SuccessMessage = string.Empty"></button>
+            </div>
+        }
+        @if (!string.IsNullOrWhiteSpace(ErrorMessage))
+        {
+            <div class="alert alert-danger alert-dismissible fade show">
+                @ErrorMessage
+                <button type="button" class="btn-close" @onclick="() => ErrorMessage = string.Empty"></button>
+            </div>
+        }
+
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label">Product</label>
+                <select class="form-select" @bind="SelectedProductId">
+                    <option value="0">— Select Product —</option>
+                    @foreach (var product in AvailableProducts)
+                    {
+                        <option value="@product.Id">@product.SKU — @product.Name (System: @product.CurrentStock)</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Actual Count</label>
+                <input type="number" class="form-control" min="0" @bind="ActualQuantityInput" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Checked By</label>
+                <input type="text" class="form-control" placeholder="Your name..." @bind="CheckedByInput" />
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button class="btn btn-success w-100" @onclick="RecordInventoryCheckAsync">
+                    <i class="bi bi-check-lg me-1"></i> Record
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* Checks With Discrepancies *@
+@if (DiscrepancyChecks.Any())
+{
+    <div class="card mb-4">
+        <div class="card-header bg-warning text-dark">
+            <h5 class="mb-0"><i class="bi bi-exclamation-diamond me-2"></i>Discrepancies Found</h5>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Date</th>
+                            <th>Product</th>
+                            <th class="text-end">Expected</th>
+                            <th class="text-end">Actual</th>
+                            <th class="text-end">Discrepancy</th>
+                            <th>Checked By</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var check in DiscrepancyChecks)
+                        {
+                            <tr>
+                                <td>@check.CheckedAt.ToString("yyyy-MM-dd HH:mm")</td>
+                                <td>@(check.Product?.Name ?? "Unknown")</td>
+                                <td class="text-end">@check.ExpectedQuantity</td>
+                                <td class="text-end">@check.ActualQuantity</td>
+                                <td class="text-end">
+                                    @if (check.Discrepancy > 0)
+                                    {
+                                        <span class="discrepancy-positive">+@check.Discrepancy</span>
+                                    }
+                                    else if (check.Discrepancy < 0)
+                                    {
+                                        <span class="discrepancy-negative">@check.Discrepancy</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="discrepancy-zero">0</span>
+                                    }
+                                </td>
+                                <td>@(check.CheckedBy ?? "—")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}
+
+@* All Inventory Checks History *@
+<div class="card table-container">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="bi bi-clock-history me-2"></i>Inventory Check History</h5>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Date</th>
+                    <th>SKU</th>
+                    <th>Product</th>
+                    <th class="text-end">Expected</th>
+                    <th class="text-end">Actual</th>
+                    <th class="text-end">Discrepancy</th>
+                    <th>Checked By</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (AllInventoryChecks.Any())
+                {
+                    @foreach (var check in AllInventoryChecks)
+                    {
+                        <tr>
+                            <td>@check.CheckedAt.ToString("yyyy-MM-dd HH:mm")</td>
+                            <td><code>@(check.Product?.SKU ?? "—")</code></td>
+                            <td>@(check.Product?.Name ?? "Unknown")</td>
+                            <td class="text-end">@check.ExpectedQuantity</td>
+                            <td class="text-end">@check.ActualQuantity</td>
+                            <td class="text-end">
+                                @if (check.Discrepancy > 0)
+                                {
+                                    <span class="discrepancy-positive">+@check.Discrepancy</span>
+                                }
+                                else if (check.Discrepancy < 0)
+                                {
+                                    <span class="discrepancy-negative">@check.Discrepancy</span>
+                                }
+                                else
+                                {
+                                    <span class="discrepancy-zero">0</span>
+                                }
+                            </td>
+                            <td>@(check.CheckedBy ?? "—")</td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4">
+                            No inventory checks recorded yet.
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
